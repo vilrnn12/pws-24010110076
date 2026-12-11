@@ -97,4 +97,10 @@ Untuk memuat ulang seluruh tabel dan data contoh di lingkungan lokal:
 php artisan migrate:fresh --seed
 ```
 
+## Keterangan Penggunaan AI
+
+Sebagian implementasi dan perbaikan API serta seeder dibuat dengan bantuan Copilot.
+Copilot juga membantu meninjau instruksi dan hasil pengujian. Saya menjalankan
+pengujian endpoint melalui Postman dan bertanggung jawab atas hasil akhir tugas.
+
 Repository: https://github.com/vilrnn12/pws-24010110076
