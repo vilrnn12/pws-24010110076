@@ -55,3 +55,17 @@ it('returns distinct JSON messages for missing provinces and endpoints', functio
         ->assertNotFound()
         ->assertExactJson(['message' => 'Endpoint not found.']);
 });
+
+it('prevents deleting a province that still has cities', function () {
+    $province = Province::factory()->create();
+    $province->cities()->create([
+        'code' => 'P001',
+        'name' => 'Protected City',
+    ]);
+
+    $this->deleteJson("/api/provinces/{$province->id}")
+        ->assertConflict()
+        ->assertExactJson(['message' => 'Province still has cities.']);
+
+    expect($province->fresh()->deleted_at)->toBeNull();
+});

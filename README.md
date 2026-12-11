@@ -1,51 +1,97 @@
-﻿# Tugas Pemrograman Web Service
-## REST API Wilayah: City dan District
+﻿# REST API Wilayah: City dan District
 
-### Identitas Mahasiswa
+## Identitas Mahasiswa
 - **Nama:** Villari Naufal Nety
 - **NIM:** 24010110076
 - **Program Studi:** S1 Ilmu Komputer
 - **Universitas:** Universitas Bumigora Mataram
 
-### Perhitungan Nomor Provinsi
-Rumus:
-Nomor Provinsi = (dua digit terakhir NIM mod 38) + 1
+## Provinsi untuk Seeder
 
-Perhitungan:
-- Dua digit terakhir NIM = 76
-- 76 mod 38 = 0
-- 0 + 1 = 1
-- Nomor provinsi = 1
-- Provinsi = Aceh
-- Kode provinsi Kemendagri = 11
+Nomor provinsi dihitung dengan rumus `(dua digit terakhir NIM mod 38) + 1`.
+Untuk NIM 24010110076, hasilnya adalah provinsi nomor 1, yaitu Aceh dengan kode
+Kemendagri `11`. `ProvinceSeeder` menempatkan Aceh pertama agar ID-nya `1` pada
+database baru. `CitySeeder` menambahkan kota-kota Aceh dan `DistrictSeeder`
+menambahkan minimal dua kecamatan untuk setiap kota.
 
-### Teknologi
+## Teknologi
 - Laravel 13
 - PHP
 - MySQL
 - Postman
 
-### Tugas 1 - REST API City
+## Menjalankan Aplikasi
+
+```sh
+composer install
+copy .env.example .env
+php artisan key:generate
+php artisan migrate --seed
+php artisan serve
+```
+
+API berjalan pada `http://127.0.0.1:8000/api`. Seluruh daftar menggunakan
+pagination 10 data per halaman dan diurutkan berdasarkan `code`.
+
+## Endpoint City
 
 | Method | Endpoint | Keterangan |
 |---|---|---|
-| GET | /api/cities | Menampilkan daftar kota |
-| GET | /api/provinces/{province}/cities | Menampilkan kota berdasarkan provinsi |
-| GET | /api/cities/{city} | Detail kota beserta provinsi |
-| POST | /api/cities | Menambahkan kota |
-| PUT/PATCH | /api/cities/{city} | Memperbarui data kota |
-| DELETE | /api/cities/{city} | Menghapus kota (soft delete) |
+| GET | `/api/cities` | Daftar kota, pagination, urutan kode, dan data provinsi |
+| GET | `/api/provinces/{province}/cities` | Kota dalam satu provinsi |
+| GET | `/api/cities/{city}` | Detail kota beserta provinsi |
+| POST | `/api/cities` | Membuat kota (201); wajib mengirim `province_id`, `code`, `name` |
+| PUT | `/api/cities/{city}` | Mengganti data; semua field wajib |
+| PATCH | `/api/cities/{city}` | Mengubah sebagian field |
+| DELETE | `/api/cities/{city}` | Soft delete (204); 409 jika masih memiliki kecamatan |
 
-### Tugas 2 - REST API District
+Contoh body POST/PUT:
+
+```json
+{
+  "province_id": 1,
+  "code": "1199",
+  "name": "Kota Uji"
+}
+```
+
+## Endpoint District
 
 | Method | Endpoint | Keterangan |
 |---|---|---|
-| GET | /api/districts | Menampilkan daftar kecamatan |
-| GET | /api/cities/{city}/districts | Menampilkan kecamatan berdasarkan kota |
-| GET | /api/districts/{district} | Detail kecamatan beserta kota |
-| POST | /api/districts | Menambahkan kecamatan |
-| PUT/PATCH | /api/districts/{district} | Memperbarui data kecamatan |
-| DELETE | /api/districts/{district} | Menghapus kecamatan (soft delete) |
+| GET | `/api/districts` | Daftar kecamatan, pagination, urutan kode, dan data kota |
+| GET | `/api/cities/{city}/districts` | Kecamatan dalam satu kota |
+| GET | `/api/districts/{district}` | Detail kecamatan beserta kota dan provinsi |
+| POST | `/api/districts` | Membuat kecamatan (201); wajib mengirim `city_id`, `code`, `name` |
+| PUT | `/api/districts/{district}` | Mengganti data; semua field wajib |
+| PATCH | `/api/districts/{district}` | Mengubah sebagian field |
+| DELETE | `/api/districts/{district}` | Soft delete (204) |
 
-### Repository
-https://github.com/vilrnn12/pws-24010110076
+Contoh body POST/PUT:
+
+```json
+{
+  "city_id": 1,
+  "code": "119901",
+  "name": "Kecamatan Uji"
+}
+```
+
+Kirim body sebagai raw JSON dengan header `Accept: application/json` dan
+`Content-Type: application/json`. Validasi mengembalikan 422, data yang tidak
+ditemukan mengembalikan 404, dan penghapusan parent yang masih memiliki child
+mengembalikan 409. Penghapusan sukses menggunakan soft delete dan status 204.
+
+## Pengujian
+
+```sh
+php artisan test
+```
+
+Untuk memuat ulang seluruh tabel dan data contoh di lingkungan lokal:
+
+```sh
+php artisan migrate:fresh --seed
+```
+
+Repository: https://github.com/vilrnn12/pws-24010110076

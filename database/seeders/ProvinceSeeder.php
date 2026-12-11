@@ -2,23 +2,28 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
-use Illuminate\Database\Seeder;
-
 use App\Models\Province;
+use Illuminate\Database\Seeder;
 
 class ProvinceSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
-        Province::create([
-            'code' => 'NTB', 'name' => 'Nusa Tenggara Barat'
-        ]);
-        Province::create([
-            'code' => 'NTT', 'name' => 'Nusa Tenggara Timur'
-        ]);
+        $provinces = [
+            ['code' => '11', 'name' => 'Aceh'],
+            ['code' => 'NTB', 'name' => 'Nusa Tenggara Barat'],
+            ['code' => 'NTT', 'name' => 'Nusa Tenggara Timur'],
+        ];
+
+        foreach ($provinces as $attributes) {
+            $province = Province::withTrashed()->updateOrCreate(
+                ['code' => $attributes['code']],
+                ['name' => $attributes['name']]
+            );
+
+            if ($province->trashed()) {
+                $province->restore();
+            }
+        }
     }
 }

@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\ProvinceRequest;
 use App\Http\Resources\ProvinceResource;
 use App\Models\Province;
-use App\Http\Requests\ProvinceRequest;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Response;
 
 class ProvinceController extends Controller
 {
@@ -23,6 +25,7 @@ class ProvinceController extends Controller
     public function store(ProvinceRequest $request)
     {
         $province = Province::create($request->validated());
+
         return new ProvinceResource($province);
     }
 
@@ -40,15 +43,21 @@ class ProvinceController extends Controller
     public function update(ProvinceRequest $request, Province $province)
     {
         $province->update($request->validated());
+
         return new ProvinceResource($province);
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Province $province)
+    public function destroy(Province $province): Response|JsonResponse
     {
+        if ($province->cities()->exists()) {
+            return response()->json(['message' => 'Province still has cities.'], 409);
+        }
+
         $province->delete();
+
         return response()->noContent();
     }
 }
