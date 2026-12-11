@@ -10,9 +10,12 @@
 
 Nomor provinsi dihitung dengan rumus `(dua digit terakhir NIM mod 38) + 1`.
 Untuk NIM 24010110076, hasilnya adalah provinsi nomor 1, yaitu Aceh dengan kode
-Kemendagri `11`. `ProvinceSeeder` menempatkan Aceh pertama agar ID-nya `1` pada
-database baru. `CitySeeder` menambahkan kota-kota Aceh dan `DistrictSeeder`
-menambahkan minimal dua kecamatan untuk setiap kota.
+Kemendagri `11`. `ProvinceSeeder` menggunakan kode singkat `ACEH` dan menempatkan
+Aceh pertama agar ID-nya `1` pada database baru. `CitySeeder` menambahkan seluruh
+kota/kabupaten Aceh dengan kode Kemendagri, sedangkan `DistrictSeeder` menambahkan
+dua kecamatan berkode Kemendagri untuk setiap kota. Data kode dan nama wilayah
+mengacu pada [wilayah.id](https://wilayah.id/api/regencies/11.json) (data diperbarui
+4 Juli 2025).
 
 ## Teknologi
 - Laravel 13

@@ -140,10 +140,21 @@ it('soft deletes districts', function () {
 it('seeds the NIM province with cities and at least two districts per city', function () {
     $this->seed();
 
-    $aceh = Province::where('code', '11')->firstOrFail();
+    $aceh = Province::where('code', 'ACEH')->firstOrFail();
 
     expect($aceh->id)->toBe(1)
-        ->and($aceh->cities()->count())->toBeGreaterThanOrEqual(4);
+        ->and($aceh->cities()->count())->toBe(23)
+        ->and($aceh->cities()->withCount('districts')->get()->sum('districts_count'))->toBe(46);
+
+    $this->assertDatabaseHas('cities', [
+        'code' => '11.01',
+        'name' => 'Kabupaten Aceh Selatan',
+    ]);
+
+    $this->assertDatabaseHas('districts', [
+        'code' => '11.01.01',
+        'name' => 'Bakongan',
+    ]);
 
     foreach ($aceh->cities()->withCount('districts')->get() as $city) {
         expect($city->districts_count)->toBeGreaterThanOrEqual(2);

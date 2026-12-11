@@ -10,7 +10,7 @@ class ProvinceSeeder extends Seeder
     public function run(): void
     {
         $provinces = [
-            ['code' => '11', 'name' => 'Aceh'],
+            ['code' => 'ACEH', 'name' => 'Aceh'],
             ['code' => 'NTB', 'name' => 'Nusa Tenggara Barat'],
             ['code' => 'NTT', 'name' => 'Nusa Tenggara Timur'],
         ];
