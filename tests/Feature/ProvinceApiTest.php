@@ -1,9 +1,18 @@
 <?php
 
 use App\Models\Province;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
+
+beforeEach(function () {
+    $admin = User::factory()->create();
+    $admin->role = 'admin';
+    $admin->save();
+
+    $this->withToken(auth('api')->login($admin));
+});
 
 it('lists provinces with ten records per page', function () {
     foreach (range(1, 11) as $number) {

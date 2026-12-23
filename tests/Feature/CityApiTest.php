@@ -3,9 +3,18 @@
 use App\Models\City;
 use App\Models\District;
 use App\Models\Province;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
+
+beforeEach(function () {
+    $admin = User::factory()->create();
+    $admin->role = 'admin';
+    $admin->save();
+
+    $this->withToken(auth('api')->login($admin));
+});
 
 it('lists cities in code order with province data and pagination', function () {
     $province = Province::factory()->create();

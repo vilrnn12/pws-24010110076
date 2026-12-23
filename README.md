@@ -29,6 +29,7 @@ mengacu pada [wilayah.id](https://wilayah.id/api/regencies/11.json) (data diperb
 composer install
 copy .env.example .env
 php artisan key:generate
+php artisan jwt:secret
 php artisan migrate --seed
 php artisan serve
 ```
@@ -96,6 +97,68 @@ Untuk memuat ulang seluruh tabel dan data contoh di lingkungan lokal:
 ```sh
 php artisan migrate:fresh --seed
 ```
+
+## Tugas 3: JWT dan Hak Akses
+
+Login melalui `POST /api/auth/login` menggunakan JSON `email` dan `password`, lalu
+kirim token sebagai `Authorization: Bearer <access_token>`. Semua endpoint City
+dan District, termasuk route berjenjang, memerlukan token JWT.
+
+### Akun Uji
+
+| Email | Password | Role |
+|---|---|---|
+| `admin@example.com` | `admin123` | admin |
+| `operator@example.com` | `operator123` | operator |
+| `user@example.com` | `user123` | user |
+
+### Hak Akses
+
+| Endpoint | Tanpa token | user | operator | admin |
+|---|---:|---:|---:|---:|
+| GET semua endpoint Province, City, dan District | 401 | 200 | 200 | 200 |
+| POST, PUT, PATCH, DELETE Province | 401 | 403 | 403 | Diizinkan |
+| POST, PUT, PATCH, DELETE City dan District | 401 | 403 | Diizinkan | Diizinkan |
+| POST restore City dan District | 401 | 403 | 403 | Diizinkan |
+
+Respons token tidak ada atau tidak valid adalah `401 Unauthenticated.`. Pengguna
+yang tidak memiliki hak tulis menerima `403 This action is unauthorized.`.
+
+### Contoh Restore dari API Lokal
+
+Admin memulihkan City `25` setelah dihapus. Respons aktual:
+
+```json
+{
+  "data": {
+    "id": 25,
+    "province_id": 1,
+    "code": "98.7119",
+    "name": "Kota Restore Uji",
+    "created_at": "2026-12-23T14:34:07.000000Z",
+    "updated_at": "2026-12-23T14:34:07.000000Z",
+    "province": {
+      "id": 1,
+      "code": "ACEH",
+      "name": "Aceh",
+      "created_at": "2026-12-11T07:00:02.000000Z",
+      "updated_at": "2026-12-11T07:00:02.000000Z"
+    }
+  }
+}
+```
+
+Jika Province induk telah dihapus, restore City `26` ditolak. Respons aktual:
+
+```json
+{
+  "message": "Province is deleted."
+}
+```
+
+Restore District ditolak dengan `409 City is deleted.` apabila City induknya
+terhapus. ID yang tidak ditemukan atau datanya masih aktif menghasilkan
+`404 Data not found.`.
 
 ## Keterangan Penggunaan AI
 
