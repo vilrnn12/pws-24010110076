@@ -19,7 +19,7 @@ mengacu pada [wilayah.id](https://wilayah.id/api/regencies/11.json) (data diperb
 
 ## Teknologi
 - Laravel 13
-- PHP
+- PHP 8.4.1+ dengan ekstensi `openssl` dan `sodium`
 - MySQL
 - Postman
 
