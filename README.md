@@ -19,7 +19,7 @@ mengacu pada [wilayah.id](https://wilayah.id/api/regencies/11.json) (data diperb
 
 ## Teknologi
 - Laravel 13
-- PHP 8.4.1+ dengan ekstensi `openssl` dan `sodium`
+- PHP 8.4.1+ dengan ekstensi `openssl`; Sodium_Compat menyediakan fallback bila ekstensi `sodium` native tidak tersedia
 - MySQL
 - Postman
 
