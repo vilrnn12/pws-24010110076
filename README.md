@@ -160,6 +160,41 @@ Restore District ditolak dengan `409 City is deleted.` apabila City induknya
 terhapus. ID yang tidak ditemukan atau datanya masih aktif menghasilkan
 `404 Data not found.`.
 
+## Tugas 4: Audit Log dan Dokumentasi API
+
+Perubahan pada Province, City, dan District dicatat sebagai JSON di
+`storage/logs/audit-YYYY-MM-DD.log`. Event `created`, `updated`, `deleted`, dan
+`restored` mencatat `user_id`, ID record, serta pasangan nilai `old`/`new`.
+Perubahan hanya mencantumkan kolom yang berubah; kolom ID dan timestamp
+dikecualikan. Seeder wilayah menonaktifkan event model agar pemuatan data tidak
+menghasilkan audit log.
+
+Setiap request API mendapat `X-Request-Id` (nilai dari request dipertahankan,
+atau UUID dibuat bila tidak dikirim). ID tersebut juga masuk dalam `extra` pada
+audit log dan request log. Ringkasan request API dicatat sebagai JSON di
+`storage/logs/api-YYYY-MM-DD.log`. Retensi audit log adalah 90 hari dan request
+log 30 hari.
+
+Dokumentasi interaktif Scramble tersedia di `GET /docs/api`, sedangkan spesifikasi
+OpenAPI yang diekspor berada di `api.json` dan dapat diunduh melalui
+`GET /docs/api.json`. Login ditandai sebagai endpoint publik; endpoint yang
+memerlukan autentikasi didokumentasikan menggunakan Bearer JWT.
+
+Contoh baris audit `city.updated` yang dihasilkan oleh pengujian (channel
+`testing` digunakan agar log uji terpisah dari log aplikasi):
+
+```json
+{"message":"city.updated","context":{"user_id":1,"id":1,"changes":{"name":{"old":"Old City","new":"New City"}}},"level":200,"level_name":"INFO","channel":"testing","datetime":"2026-12-28T13:00:17.323350+00:00","extra":{"request_id":"cb8f5fc1-1eb1-4a8a-8f17-f9bf7d208b9b"}}
+```
+
+Validasi terakhir: `php artisan test` lulus dengan 44 test dan 312 assertion,
+termasuk 17 test tambahan untuk audit, request ID, autentikasi, restore, dan
+penekanan event saat seeding.
+
+Screenshot hasil pengujian:
+
+![Output php artisan test](screenshots/tugas4-php-artisan-test.png)
+
 ## Keterangan Penggunaan AI
 
 Sebagian implementasi dan perbaikan API serta seeder dibuat dengan bantuan Copilot.

@@ -8,12 +8,20 @@ use App\Http\Requests\UpdateCityRequest;
 use App\Http\Resources\CityResource;
 use App\Models\City;
 use App\Models\Province;
+use Dedoc\Scramble\Attributes\QueryParameter;
+use Dedoc\Scramble\Attributes\Response;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Illuminate\Http\Response;
+use Illuminate\Http\Response as HttpResponse;
 
 class CityController extends Controller
 {
+    /**
+     * Daftar kota.
+     *
+     * Dapat diakses oleh semua pengguna yang sudah login.
+     */
+    #[QueryParameter('page', 'Nomor halaman pagination.', type: 'int', default: 1)]
     public function index(): AnonymousResourceCollection
     {
         return CityResource::collection(City::with('province')
@@ -21,6 +29,12 @@ class CityController extends Controller
             ->paginate(10));
     }
 
+    /**
+     * Daftar kota dalam provinsi.
+     *
+     * Dapat diakses oleh semua pengguna yang sudah login.
+     */
+    #[QueryParameter('page', 'Nomor halaman pagination.', type: 'int', default: 1)]
     public function byProvince(Province $province): AnonymousResourceCollection
     {
         return CityResource::collection($province->cities()
@@ -29,6 +43,11 @@ class CityController extends Controller
             ->paginate(10));
     }
 
+    /**
+     * Membuat kota baru.
+     *
+     * Hanya admin dan operator yang sudah login yang boleh membuat kota.
+     */
     public function store(StoreCityRequest $request): JsonResponse
     {
         $city = City::create($request->validated());
@@ -38,6 +57,11 @@ class CityController extends Controller
             ->setStatusCode(201);
     }
 
+    /**
+     * Menampilkan detail kota.
+     *
+     * Dapat diakses oleh semua pengguna yang sudah login.
+     */
     public function show(City $city): CityResource
     {
         $city->load('province');
@@ -45,6 +69,11 @@ class CityController extends Controller
         return new CityResource($city);
     }
 
+    /**
+     * Memperbarui data kota.
+     *
+     * Hanya admin dan operator yang sudah login yang boleh mengubah kota.
+     */
     public function update(UpdateCityRequest $request, City $city): CityResource
     {
         $city->update($request->validated());
@@ -52,7 +81,13 @@ class CityController extends Controller
         return new CityResource($city->load('province'));
     }
 
-    public function destroy(City $city): Response|JsonResponse
+    /**
+     * Menghapus kota secara soft delete.
+     *
+     * Hanya admin dan operator yang sudah login yang boleh menghapus kota.
+     */
+    #[Response(409, 'Kota masih memiliki kecamatan.')]
+    public function destroy(City $city): HttpResponse|JsonResponse
     {
         if ($city->districts()->exists()) {
             return response()->json(['message' => 'City still has districts.'], 409);
@@ -63,6 +98,13 @@ class CityController extends Controller
         return response()->noContent();
     }
 
+    /**
+     * Memulihkan kota yang telah dihapus.
+     *
+     * Hanya admin yang sudah login yang boleh memulihkan kota.
+     */
+    #[Response(404, 'Kota tidak ditemukan atau masih aktif.')]
+    #[Response(409, 'Provinsi induk telah dihapus.')]
     public function restore(int $id): CityResource|JsonResponse
     {
         $city = City::onlyTrashed()->findOrFail($id);
